@@ -5,9 +5,8 @@ The Mq-Islamic-Local-Prayer-Times is a Home Assistant integration designed to ca
 This integration is ideal for users who require reliable, locally computed Islamic prayer times for their Home Assistant setup.
 
 # Features
-Local Calculation: Computes prayer times locally, ensuring reliability and privacy.
-
-Customizable Settings: Allows adjustments to calculation parameters for increased accuracy specific to your location.
+- **Local Calculation**: Computes prayer times and Hijri dates locally (offline), ensuring reliability and privacy.
+- **Customizable Settings**: Allows adjustments to calculation parameters, Asr Mazhab, and Hijri date offset/language for increased accuracy specific to your location.
 
 # Installation
 - HACS: HACS -> Integrations -> three dots in the right upper corner -> Custom repositories. Copy and paste below link on Repository option box and select Integration in Category box. <pre><code>https://github.com/AndroX55/Mq-Islamic-Local-Prayer-Times</pre></code>
@@ -33,6 +32,8 @@ The configuration for the Mq-Islamic-Local-Prayer-Times integration can be compl
 - Ikhtiyat Isya: Safety time for Isha.
 - Ikhtiyat Syuruq: Safety time for Syuruq (sunrise).
 - Ikhtiyat Dhuha: Safety time for Dhuha.
+- Hijri Date Offset: Optional day adjustment (`-2` to `+2`, default `0`) for the Hijri date.
+- Hijri Date Language: Choose `Follow Home Assistant` (default), `English`, or `Bahasa Indonesia`.
 
 # Usage
 The integration creates timestamp sensors (`SensorDeviceClass.TIMESTAMP`) grouped under a single device:
@@ -46,7 +47,10 @@ The integration creates timestamp sensors (`SensorDeviceClass.TIMESTAMP`) groupe
 - `sensor.syuruq`
 - `sensor.last_third`
 
-Each sensor exposes a timezone-aware timestamp as its main state and a `formatted_time` (`HH:MM`) attribute.
+Each prayer time sensor exposes a timezone-aware timestamp as its main state and a `formatted_time` (`HH:MM`) attribute.
+
+In addition, the integration provides a local (offline) Hijri Date sensor under the same device:
+- `sensor.hijri_date`: Displays the formatted Umm al-Qura Hijri date (e.g. `18 Jumada al-Akhirah 1448 AH` or `18 Jumadil Akhir 1448 H`), automatically advancing at Maghrib, with extra attributes `day`, `month`, `month_name_en`, `month_name_id`, `year`, and `offset`.
 
 You can trigger automations directly using Home Assistant's native `time` trigger:
 
@@ -56,10 +60,14 @@ trigger:
     at: sensor.zuhur
 ```
 
-Or trigger 10 minutes before Zuhur using a template:
+Or trigger 10 minutes before Zuhur using a native `offset`:
 
 ```yaml
-{{ (as_timestamp(states('sensor.zuhur')) - 600) | timestamp_custom('%H:%M') == now().strftime('%H:%M') }}
+trigger:
+  - platform: time
+    at:
+      entity_id: sensor.zuhur
+      offset: "-00:10:00"
 ```
 
 Or read the `HH:MM` string directly from the `formatted_time` attribute:

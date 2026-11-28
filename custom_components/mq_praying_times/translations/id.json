@@ -23,7 +23,8 @@
           "ikhtiyat_isya": "Ikhtiyat Isya",
           "ikhtiyat_syuruq": "Ikhtiyat Syuruq",
           "ikhtiyat_dhuha": "Ikhtiyat Dhuha",
-          "hijri_offset": "Koreksi Tanggal Hijriah (-2 sampai +2 hari)"
+          "hijri_offset": "Koreksi Tanggal Hijriah (-2 sampai +2 hari)",
+          "hijri_language": "Bahasa Tanggal Hijriah"
         }
       }
     },
@@ -60,7 +61,8 @@
           "ikhtiyat_isya": "Ikhtiyat Isya",
           "ikhtiyat_syuruq": "Ikhtiyat Syuruq",
           "ikhtiyat_dhuha": "Ikhtiyat Dhuha",
-          "hijri_offset": "Koreksi Tanggal Hijriah (-2 sampai +2 hari)"
+          "hijri_offset": "Koreksi Tanggal Hijriah (-2 sampai +2 hari)",
+          "hijri_language": "Bahasa Tanggal Hijriah"
         }
       }
     },

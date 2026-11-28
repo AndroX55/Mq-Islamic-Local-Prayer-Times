@@ -12,7 +12,15 @@ from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DOMAIN, HIJRI_ICON, HIJRI_SENSOR_KEY, HIJRI_UNIQUE_ID
+from .const import (
+    DEFAULT_HIJRI_LANGUAGE,
+    DOMAIN,
+    HIJRI_ICON,
+    HIJRI_LANG_EN,
+    HIJRI_LANG_ID,
+    HIJRI_SENSOR_KEY,
+    HIJRI_UNIQUE_ID,
+)
 from .coordinator import PrayerTimesCoordinator
 
 PRAYER_SENSORS: tuple[tuple[str, str], ...] = (
@@ -112,12 +120,19 @@ class HijriDateSensor(CoordinatorEntity[PrayerTimesCoordinator], SensorEntity):
 
     @property
     def native_value(self) -> str | None:
-        """Return the formatted Hijri date localized to Home Assistant language."""
+        """Return the formatted Hijri date based on configured or HA language."""
         if not self.coordinator.data:
             return None
         entry = self.coordinator.data.get(HIJRI_SENSOR_KEY)
         if not entry:
             return None
+        hijri_lang = self.coordinator.config_entry.data.get(
+            "hijri_language", DEFAULT_HIJRI_LANGUAGE
+        )
+        if hijri_lang == HIJRI_LANG_ID:
+            return entry["formatted_id"]
+        if hijri_lang == HIJRI_LANG_EN:
+            return entry["formatted_en"]
         lang = (self.hass.config.language or "en").lower() if self.hass else "en"
         if lang == "id" or lang.startswith("id-"):
             return entry["formatted_id"]

@@ -11,9 +11,11 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    DEFAULT_HIJRI_LANGUAGE,
     DEFAULT_HIJRI_OFFSET,
     DEFAULT_MAZHAB_ASHAR,
     DOMAIN,
+    HIJRI_LANGUAGE_OPTIONS,
     MAX_HIJRI_OFFSET,
     MAZHAB_OPTIONS,
     MIN_HIJRI_OFFSET,
@@ -52,6 +54,7 @@ def _get_default_config(hass: HomeAssistant) -> dict[str, Any]:
         "ikhtiyat_syuruq": -2,
         "ikhtiyat_dhuha": 2,
         "hijri_offset": DEFAULT_HIJRI_OFFSET,
+        "hijri_language": DEFAULT_HIJRI_LANGUAGE,
     }
 
 
@@ -109,6 +112,10 @@ def _build_schema(defaults: dict[str, Any]) -> vol.Schema:
                 "hijri_offset",
                 default=defaults.get("hijri_offset", DEFAULT_HIJRI_OFFSET),
             ): vol.Coerce(int),
+            vol.Optional(
+                "hijri_language",
+                default=defaults.get("hijri_language", DEFAULT_HIJRI_LANGUAGE),
+            ): vol.In(HIJRI_LANGUAGE_OPTIONS),
         }
     )
 

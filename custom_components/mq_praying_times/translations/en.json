@@ -23,7 +23,8 @@
           "ikhtiyat_isya": "Safety time for Isha",
           "ikhtiyat_syuruq": "Safety time for Syuruq",
           "ikhtiyat_dhuha": "Safety time for Dhuha",
-          "hijri_offset": "Hijri Date Offset (-2 to +2 days)"
+          "hijri_offset": "Hijri Date Offset (-2 to +2 days)",
+          "hijri_language": "Hijri Date Language"
         }
       }
     },
@@ -60,7 +61,8 @@
           "ikhtiyat_isya": "Safety time for Isha",
           "ikhtiyat_syuruq": "Safety time for Syuruq",
           "ikhtiyat_dhuha": "Safety time for Dhuha",
-          "hijri_offset": "Hijri Date Offset (-2 to +2 days)"
+          "hijri_offset": "Hijri Date Offset (-2 to +2 days)",
+          "hijri_language": "Hijri Date Language"
         }
       }
     },
