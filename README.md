@@ -18,13 +18,14 @@ Settings -> Devices & services -> Add Integration -> Mq Islamic Local Prayer Tim
 
 The configuration for the Mq-Islamic-Local-Prayer-Times integration can be completed during the initial installation, or it can be done at a later time. To reconfigure the integration, navigate to the Mq-Islamic-Local-Prayer-Times configuration page and click the 'Configure' button. Here, you will be able to adjust the following parameters:
 
-- Time Zone: Your time zone.
-- Latitude: Latitude of your location.
-- Longitude: Longitude of your location.
-- Elevation: Elevation above sea level in meters.
-- Fajr Angle: Angle for Fajr (ussually beetween 15 - 20 degree).
-- Dhuha Angle: Angle for Dhuha (ussually beetween 3 - 5 degree).
+- Time Zone: Your UTC offset in hours (supports decimals, e.g. `7` for WIB, `5.5` for IST, `-3.5`). Auto-filled from Home Assistant on initial setup.
+- Latitude: Latitude of your location (auto-filled from Home Assistant).
+- Longitude: Longitude of your location (auto-filled from Home Assistant).
+- Elevation: Elevation above sea level in meters (auto-filled from Home Assistant).
+- Fajr Angle: Angle for Fajr (usually between 15 - 20 degree).
+- Dhuha Angle: Angle for Dhuha (usually between 3 - 5 degree).
 - Isha Angle: Angle for Isha (night).
+- Asr Calculation Method (Mazhab): Choose `Syafi'i / Jumhur (1x)` (default) or `Hanafi (2x)`.
 - Ikhtiyat Subuh: Safety time for Fajr.
 - Ikhtiyat Zuhur: Safety time for Zuhr (noon).
 - Ikhtiyat Ashar: Safety time for Asr (afternoon).
@@ -34,22 +35,38 @@ The configuration for the Mq-Islamic-Local-Prayer-Times integration can be compl
 - Ikhtiyat Dhuha: Safety time for Dhuha.
 
 # Usage
-The integration creates sensors such:
-- sensor.imsak
-- sensor.subuh
-- sensor.zuhur
-- sensor.ashar
-- sensor.maghrib
-- sensor.isya
-- sensor.dhuha
-- sensor.syuruq
-- sensor.last_third
+The integration creates timestamp sensors (`SensorDeviceClass.TIMESTAMP`) grouped under a single device:
+- `sensor.imsak`
+- `sensor.subuh`
+- `sensor.zuhur`
+- `sensor.ashar`
+- `sensor.maghrib`
+- `sensor.isya`
+- `sensor.dhuha`
+- `sensor.syuruq`
+- `sensor.last_third`
 
-You can utilize these sensors as needed within your Home Assistant, for instance value template as a trigger: 
+Each sensor exposes a timezone-aware timestamp as its main state and a `formatted_time` (`HH:MM`) attribute.
 
-- {{ states('sensor.imsak') == as_timestamp(now()) | timestamp_custom('%H:%M') }}
+You can trigger automations directly using Home Assistant's native `time` trigger:
 
-- {{ (as_timestamp(today_at(states('sensor.zuhur'))) - 600) | timestamp_custom("%H:%M") == now().strftime('%H:%M') }}  (trigger 10 minutes before zuhur time)
+```yaml
+trigger:
+  - platform: time
+    at: sensor.zuhur
+```
+
+Or trigger 10 minutes before Zuhur using a template:
+
+```yaml
+{{ (as_timestamp(states('sensor.zuhur')) - 600) | timestamp_custom('%H:%M') == now().strftime('%H:%M') }}
+```
+
+Or read the `HH:MM` string directly from the `formatted_time` attribute:
+
+```yaml
+{{ state_attr('sensor.imsak', 'formatted_time') }}
+```
 
 # Support
 For support, issues, or feature requests, please file an issue on the GitHub repository.

@@ -8,13 +8,14 @@
         "title": "Mq Islamic Local Prayer Times",
         "description": "Konfigurasi waktu sholat",
         "data": {
-          "zona": "Time Zone (WIB=7, WITA=8, WIT=9)",
+          "zona": "Zona Waktu (offset UTC, mis. 7 untuk WIB atau 5.5)",
           "lintang": "Lintang",
           "bujur": "Bujur",
-          "ketinggian": "Ketinggian dari permukaan laut",
+          "ketinggian": "Ketinggian dari permukaan laut (meter)",
           "sudut_subuh": "Sudut Subuh (15 - 20 derajat)",
           "sudut_dhuha": "Sudut Dhuha (3,5 - 5 derajat)",
           "sudut_isya": "Sudut Isya",
+          "mazhab_ashar": "Mazhab Waktu Ashar",
           "ikhtiyat_subuh": "Ikhtiyat Subuh",
           "ikhtiyat_zuhur": "Ikhtiyat Zuhur",
           "ikhtiyat_ashar": "Ikhtiyat Ashar",
@@ -27,7 +28,10 @@
     },
     "error": {
       "invalid_latitude": "Lintang tidak valid. Harus antara -90 dan 90.",
-      "invalid_longitude": "Bujur tidak valid. Harus antara -180 dan 180."
+      "invalid_longitude": "Bujur tidak valid. Harus antara -180 dan 180.",
+      "invalid_timezone": "Zona waktu tidak valid. Harus antara -12 dan 14.",
+      "invalid_elevation": "Ketinggian tidak valid. Harus 0 atau lebih.",
+      "invalid_angle": "Sudut tidak valid. Harus lebih dari 0 dan maksimal 30."
     }
   },
   "options": {
@@ -39,13 +43,14 @@
         "title": "Mq Islamic Local Prayer Times",
         "description": "Sesuaikan waktu sholat",
         "data": {
-          "zona": "Time Zone (WIB=7, WITA=8, WIT=9)",
+          "zona": "Zona Waktu (offset UTC, mis. 7 untuk WIB atau 5.5)",
           "lintang": "Lintang",
           "bujur": "Bujur",
-          "ketinggian": "Ketinggian",
+          "ketinggian": "Ketinggian (meter)",
           "sudut_subuh": "Sudut Subuh (15 sampai 20)",
           "sudut_dhuha": "Sudut Dhuha (3.5 sampai 5)",
           "sudut_isya": "Sudut Isya",
+          "mazhab_ashar": "Mazhab Waktu Ashar",
           "ikhtiyat_subuh": "Ikhtiyat Subuh",
           "ikhtiyat_zuhur": "Ikhtiyat Zuhur",
           "ikhtiyat_ashar": "Ikhtiyat Ashar",
@@ -58,7 +63,10 @@
     },
     "error": {
       "invalid_latitude": "Lintang tidak valid. Harus antara -90 dan 90.",
-      "invalid_longitude": "Bujur tidak valid. Harus antara -180 dan 180."
+      "invalid_longitude": "Bujur tidak valid. Harus antara -180 dan 180.",
+      "invalid_timezone": "Zona waktu tidak valid. Harus antara -12 dan 14.",
+      "invalid_elevation": "Ketinggian tidak valid. Harus 0 atau lebih.",
+      "invalid_angle": "Sudut tidak valid. Harus lebih dari 0 dan maksimal 30."
     }
   }
 }

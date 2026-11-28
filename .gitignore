@@ -1,6 +1,10 @@
 /*
 !/custom_components/*
+!/tests/*
 !hacs.json
 !LICENSE
 !README.md
 !.gitignore
+
+# Internal only (not included in repository/releases)
+RELEASE_NOTES_DRAFT.md

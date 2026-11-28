@@ -1,122 +1,202 @@
+"""Config and options flow for Mq Islamic Local Prayer Times."""
+
+from __future__ import annotations
+
+from typing import Any
+
 import voluptuous as vol
 from homeassistant import config_entries
-from homeassistant.core import callback
-from homeassistant.helpers.dispatcher import async_dispatcher_connect, async_dispatcher_send
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.dispatcher import async_dispatcher_send
+from homeassistant.util import dt as dt_util
 
-from .const import SIGNAL_CONFIG_UPDATED
-from .const import DOMAIN
+from .const import (
+    DEFAULT_MAZHAB_ASHAR,
+    DOMAIN,
+    MAZHAB_OPTIONS,
+    SIGNAL_CONFIG_UPDATED,
+)
+
+
+def _get_default_timezone_offset() -> float:
+    """Return the Home Assistant local UTC offset in hours."""
+    now = dt_util.now()
+    offset = now.utcoffset()
+    if offset is None:
+        return 7.0
+    return round(offset.total_seconds() / 3600, 2)
+
+
+def _get_default_config(hass: HomeAssistant) -> dict[str, Any]:
+    """Build default configuration using Home Assistant location settings."""
+    lat = hass.config.latitude if hass.config.latitude is not None else -6.2088
+    lon = hass.config.longitude if hass.config.longitude is not None else 106.8456
+    elev = hass.config.elevation if hass.config.elevation is not None else 0
+    return {
+        "zona": _get_default_timezone_offset(),
+        "lintang": float(lat),
+        "bujur": float(lon),
+        "ketinggian": max(0, int(elev)),
+        "sudut_subuh": 20.0,
+        "sudut_dhuha": 5.0,
+        "sudut_isya": 18.0,
+        "mazhab_ashar": DEFAULT_MAZHAB_ASHAR,
+        "ikhtiyat_subuh": 2,
+        "ikhtiyat_zuhur": 3,
+        "ikhtiyat_ashar": 2,
+        "ikhtiyat_maghrib": 2,
+        "ikhtiyat_isya": 2,
+        "ikhtiyat_syuruq": -2,
+        "ikhtiyat_dhuha": 2,
+    }
+
+
+def _build_schema(defaults: dict[str, Any]) -> vol.Schema:
+    """Build config/options schema with provided defaults."""
+    return vol.Schema(
+        {
+            vol.Required("zona", default=defaults.get("zona", 7.0)): vol.Coerce(
+                float
+            ),
+            vol.Required(
+                "lintang", default=defaults.get("lintang", -6.2088)
+            ): vol.Coerce(float),
+            vol.Required(
+                "bujur", default=defaults.get("bujur", 106.8456)
+            ): vol.Coerce(float),
+            vol.Required(
+                "ketinggian", default=defaults.get("ketinggian", 0)
+            ): vol.Coerce(int),
+            vol.Required(
+                "sudut_subuh", default=defaults.get("sudut_subuh", 20.0)
+            ): vol.Coerce(float),
+            vol.Required(
+                "sudut_dhuha", default=defaults.get("sudut_dhuha", 5.0)
+            ): vol.Coerce(float),
+            vol.Required(
+                "sudut_isya", default=defaults.get("sudut_isya", 18.0)
+            ): vol.Coerce(float),
+            vol.Required(
+                "mazhab_ashar",
+                default=defaults.get("mazhab_ashar", DEFAULT_MAZHAB_ASHAR),
+            ): vol.In(MAZHAB_OPTIONS),
+            vol.Required(
+                "ikhtiyat_subuh", default=defaults.get("ikhtiyat_subuh", 2)
+            ): vol.Coerce(int),
+            vol.Required(
+                "ikhtiyat_zuhur", default=defaults.get("ikhtiyat_zuhur", 3)
+            ): vol.Coerce(int),
+            vol.Required(
+                "ikhtiyat_ashar", default=defaults.get("ikhtiyat_ashar", 2)
+            ): vol.Coerce(int),
+            vol.Required(
+                "ikhtiyat_maghrib", default=defaults.get("ikhtiyat_maghrib", 2)
+            ): vol.Coerce(int),
+            vol.Required(
+                "ikhtiyat_isya", default=defaults.get("ikhtiyat_isya", 2)
+            ): vol.Coerce(int),
+            vol.Required(
+                "ikhtiyat_syuruq", default=defaults.get("ikhtiyat_syuruq", -2)
+            ): vol.Coerce(int),
+            vol.Required(
+                "ikhtiyat_dhuha", default=defaults.get("ikhtiyat_dhuha", 2)
+            ): vol.Coerce(int),
+        }
+    )
+
+
+def _validate_user_input(user_input: dict[str, Any]) -> dict[str, str]:
+    """Validate user configuration values."""
+    errors: dict[str, str] = {}
+    if not -90 <= user_input["lintang"] <= 90:
+        errors["lintang"] = "invalid_latitude"
+    if not -180 <= user_input["bujur"] <= 180:
+        errors["bujur"] = "invalid_longitude"
+    if not -12 <= user_input["zona"] <= 14:
+        errors["zona"] = "invalid_timezone"
+    if user_input["ketinggian"] < 0:
+        errors["ketinggian"] = "invalid_elevation"
+    for angle_key in ("sudut_subuh", "sudut_dhuha", "sudut_isya"):
+        if not 0 < user_input[angle_key] <= 30:
+            errors[angle_key] = "invalid_angle"
+    return errors
+
 
 class MQPrayingTimesConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
+    """Handle a config flow for Mq Islamic Local Prayer Times."""
+
     VERSION = 1
-    data_schema = vol.Schema({
-        vol.Required('zona', default=7): vol.Coerce(int),
-        vol.Required('lintang', default=4.100319434414599): vol.Coerce(float),
-        vol.Required('bujur', default=98.22077370975109): vol.Coerce(float),
-        vol.Required('ketinggian', default=1): vol.Coerce(int),
-        vol.Required('sudut_subuh', default=20): vol.Coerce(float),
-        vol.Required('sudut_dhuha', default=5): vol.Coerce(float),
-        vol.Required('sudut_isya', default=18): vol.Coerce(float),
-        vol.Required('ikhtiyat_subuh', default=2): vol.Coerce(int),
-        vol.Required('ikhtiyat_zuhur', default=3): vol.Coerce(int),
-        vol.Required('ikhtiyat_ashar', default=2): vol.Coerce(int),
-        vol.Required('ikhtiyat_maghrib', default=2): vol.Coerce(int),
-        vol.Required('ikhtiyat_isya', default=2): vol.Coerce(int),
-        vol.Required('ikhtiyat_syuruq', default=-2): vol.Coerce(int),
-        vol.Required('ikhtiyat_dhuha', default=2): vol.Coerce(int),
-    })
 
     async def async_step_user(self, user_input=None):
+        """Handle the initial step."""
         existing_entry = next(
-            (entry for entry in self._async_current_entries()
-             if entry.domain == DOMAIN),
-            None
+            (
+                entry
+                for entry in self._async_current_entries()
+                if entry.domain == DOMAIN
+            ),
+            None,
         )
 
         if existing_entry:
             return self.async_abort(reason="single_instance_allowed")
-        
-        errors = {}
+
+        errors: dict[str, str] = {}
 
         if user_input is not None:
-            # Validate
-            if not -90 <= user_input['lintang'] <= 90:
-                errors['lintang'] = 'invalid_latitude'
-            if not -180 <= user_input['bujur'] <= 180:
-                errors['bujur'] = 'invalid_longitude'
-
+            errors = _validate_user_input(user_input)
             if not errors:
-                # Create the configuration entry
-                return self.async_create_entry(title="Mq Prayer Times", data=user_input)
+                return self.async_create_entry(
+                    title="Mq Prayer Times", data=user_input
+                )
 
-        # If there is no user input or there are errors, show the configuration form again
-        return self.async_show_form(
-            step_id='user', 
-            data_schema=self.data_schema,
-            errors=errors
+        defaults = (
+            user_input if user_input is not None else _get_default_config(self.hass)
         )
-        
+        return self.async_show_form(
+            step_id="user",
+            data_schema=_build_schema(defaults),
+            errors=errors,
+        )
+
     @staticmethod
     @callback
     def async_get_options_flow(config_entry):
+        """Return the options flow handler."""
         return MQPrayingTimesOptionsFlowHandler()
 
+
 class MQPrayingTimesOptionsFlowHandler(config_entries.OptionsFlow):
+    """Handle options flow for Mq Islamic Local Prayer Times."""
+
     async def async_step_init(self, user_input=None):
-        # Initialize the options flow
+        """Initialize the options flow."""
         return await self.async_step_options()
 
     async def async_step_options(self, user_input=None):
-        errors = {}
-        current_config = self.config_entry.data
-        
-        # Define the configuration parameters along with their types and default values
-        config_params = {
-		'zona': int,
-		'lintang': float,
-		'bujur': float,
-		'ketinggian': int,
-		'sudut_subuh': float,
-		'sudut_dhuha': float,
-		'sudut_isya': float,
-		'ikhtiyat_subuh': int,
-		'ikhtiyat_zuhur': int,
-		'ikhtiyat_ashar': int,
-		'ikhtiyat_maghrib': int,
-		'ikhtiyat_isya': int,
-		'ikhtiyat_syuruq': int,
-		'ikhtiyat_dhuha': int
-        }
-
-        # Build the data schema dynamically based on the config parameters
-        data_schema_fields = {
-            vol.Required(key, default=current_config.get(key, '')): vol.Coerce(value)
-            for key, value in config_params.items()
-        }
-        data_schema = vol.Schema(data_schema_fields)
+        """Manage the options."""
+        errors: dict[str, str] = {}
+        current_config = dict(self.config_entry.data)
 
         if user_input is not None:
-            # Validate
-            if not -90 <= user_input['lintang'] <= 90:
-                errors['lintang'] = 'invalid_latitude'
-            if not -180 <= user_input['bujur'] <= 180:
-                errors['bujur'] = 'invalid_longitude'
-
+            errors = _validate_user_input(user_input)
             if not errors:
-            
-                # Update the config entry with the new user input
                 updated_data = {**current_config, **user_input}
                 self.hass.config_entries.async_update_entry(
                     self.config_entry, data=updated_data
                 )
-                # Notify entities about the update using a dispatcher
-                async_dispatcher_send(self.hass, SIGNAL_CONFIG_UPDATED, updated_data)
-            
-                # No need to create a new entry, just inform the user that the update was successful
+                async_dispatcher_send(
+                    self.hass, SIGNAL_CONFIG_UPDATED, updated_data
+                )
                 return self.async_abort(reason="configuration_updated")
 
-        # Show the options form
+        defaults = (
+            {**current_config, **user_input}
+            if user_input is not None
+            else current_config
+        )
         return self.async_show_form(
             step_id="options",
-            data_schema=data_schema,
-            errors=errors
+            data_schema=_build_schema(defaults),
+            errors=errors,
         )
