@@ -1,11 +1,15 @@
 {
   "domain": "mq_praying_times",
   "name": "Mq Islamic Local Prayer Times",
-  "requirements": ["hijridate>=2.6.0"],
+  "requirements": [
+    "hijridate>=2.6.0"
+  ],
   "dependencies": [],
-  "codeowners": ["@AndroX55"],
+  "codeowners": [
+    "@AndroX55"
+  ],
   "config_flow": true,
   "documentation": "https://github.com/AndroX55/Mq-Islamic-Local-Prayer-Times",
   "iot_class": "calculated",
-  "version": "0.2.0"
+  "version": "0.1.9"
 }
