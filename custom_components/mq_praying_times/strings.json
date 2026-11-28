@@ -1,0 +1,76 @@
+{
+  "config": {
+    "abort": {
+      "single_instance_allowed": "Only a single instance of this integration allowed. Click Configure to Reconfigure it"
+    },
+    "step": {
+      "user": {
+        "title": "Mq Islamic Local Prayer Times",
+        "description": "Configure prayer times",
+        "data": {
+          "zona": "Time Zone (UTC offset, e.g. 7 or 5.5)",
+          "lintang": "Latitude",
+          "bujur": "Longitude",
+          "ketinggian": "Elevation (meters)",
+          "sudut_subuh": "Fajr Angle (Usually 15 to 20 degree)",
+          "sudut_dhuha": "Dhuha Angle (Usually 3.5 to 5 degree)",
+          "sudut_isya": "Isha Angle",
+          "mazhab_ashar": "Asr Calculation Method (Mazhab)",
+          "ikhtiyat_subuh": "Safety time for Fajr",
+          "ikhtiyat_zuhur": "Safety time for Dhuhr",
+          "ikhtiyat_ashar": "Safety time for Asr",
+          "ikhtiyat_maghrib": "Safety time for Maghrib",
+          "ikhtiyat_isya": "Safety time for Isha",
+          "ikhtiyat_syuruq": "Safety time for Syuruq",
+          "ikhtiyat_dhuha": "Safety time for Dhuha",
+          "hijri_offset": "Hijri Date Offset (-2 to +2 days)"
+        }
+      }
+    },
+    "error": {
+      "invalid_latitude": "Invalid latitude. It must be between -90 and 90.",
+      "invalid_longitude": "Invalid longitude. It must be between -180 and 180.",
+      "invalid_timezone": "Invalid time zone offset. It must be between -12 and 14.",
+      "invalid_elevation": "Invalid elevation. It must be 0 or greater.",
+      "invalid_angle": "Invalid angle. It must be greater than 0 and at most 30.",
+      "invalid_hijri_offset": "Invalid Hijri offset. It must be between -2 and 2."
+    }
+  },
+  "options": {
+    "abort": {
+      "configuration_updated": "Settings have been updated successfully."
+    },
+    "step": {
+      "options": {
+        "title": "Mq Islamic Local Prayer Times",
+        "description": "Adjust prayer times",
+        "data": {
+          "zona": "Time Zone (UTC offset, e.g. 7 or 5.5)",
+          "lintang": "Latitude",
+          "bujur": "Longitude",
+          "ketinggian": "Elevation (meters)",
+          "sudut_subuh": "Fajr Angle (Usually 15 to 20 degree)",
+          "sudut_dhuha": "Dhuha Angle (Usually 3.5 to 5 degree)",
+          "sudut_isya": "Isha Angle",
+          "mazhab_ashar": "Asr Calculation Method (Mazhab)",
+          "ikhtiyat_subuh": "Safety time for Fajr",
+          "ikhtiyat_zuhur": "Safety time for Dhuhr",
+          "ikhtiyat_ashar": "Safety time for Asr",
+          "ikhtiyat_maghrib": "Safety time for Maghrib",
+          "ikhtiyat_isya": "Safety time for Isha",
+          "ikhtiyat_syuruq": "Safety time for Syuruq",
+          "ikhtiyat_dhuha": "Safety time for Dhuha",
+          "hijri_offset": "Hijri Date Offset (-2 to +2 days)"
+        }
+      }
+    },
+    "error": {
+      "invalid_latitude": "Invalid latitude. It must be between -90 and 90.",
+      "invalid_longitude": "Invalid longitude. It must be between -180 and 180.",
+      "invalid_timezone": "Invalid time zone offset. It must be between -12 and 14.",
+      "invalid_elevation": "Invalid elevation. It must be 0 or greater.",
+      "invalid_angle": "Invalid angle. It must be greater than 0 and at most 30.",
+      "invalid_hijri_offset": "Invalid Hijri offset. It must be between -2 and 2."
+    }
+  }
+}

@@ -1,6 +1,8 @@
 /*
-!/custom_components/*
-!/tests/*
+!/custom_components/
+!/custom_components/**
+!/tests/
+!/tests/**
 !hacs.json
 !LICENSE
 !README.md
@@ -8,3 +10,5 @@
 
 # Internal only (not included in repository/releases)
 RELEASE_NOTES_DRAFT.md
+__pycache__/
+*.pyc
