@@ -12,7 +12,7 @@ from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DOMAIN
+from .const import DOMAIN, HIJRI_ICON, HIJRI_SENSOR_KEY, HIJRI_UNIQUE_ID
 from .coordinator import PrayerTimesCoordinator
 
 PRAYER_SENSORS: tuple[tuple[str, str], ...] = (
@@ -28,6 +28,17 @@ PRAYER_SENSORS: tuple[tuple[str, str], ...] = (
 )
 
 
+def _build_device_info(config_entry: ConfigEntry) -> DeviceInfo:
+    """Build shared DeviceInfo for all sensors in this integration."""
+    return DeviceInfo(
+        identifiers={(DOMAIN, config_entry.entry_id)},
+        name="Mq Islamic Local Prayer Times",
+        manufacturer="Mq",
+        model="Local Prayer Times",
+        entry_type=DeviceEntryType.SERVICE,
+    )
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     config_entry: ConfigEntry,
@@ -36,10 +47,11 @@ async def async_setup_entry(
     """Set up prayer time sensors based on a config entry."""
     coordinator: PrayerTimesCoordinator = hass.data[DOMAIN][config_entry.entry_id]
 
-    sensors = [
+    sensors: list[SensorEntity] = [
         PrayerTimeSensor(coordinator, config_entry, key, name)
         for key, name in PRAYER_SENSORS
     ]
+    sensors.append(HijriDateSensor(coordinator, config_entry))
     async_add_entities(sensors)
 
 
@@ -61,13 +73,7 @@ class PrayerTimeSensor(CoordinatorEntity[PrayerTimesCoordinator], SensorEntity):
         self._prayer_key = prayer_key
         self._attr_name = prayer_name
         self._attr_unique_id = f"mq_prayer_times_{prayer_name}"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, config_entry.entry_id)},
-            name="Mq Islamic Local Prayer Times",
-            manufacturer="Mq",
-            model="Local Prayer Times",
-            entry_type=DeviceEntryType.SERVICE,
-        )
+        self._attr_device_info = _build_device_info(config_entry)
 
     @property
     def native_value(self) -> datetime | None:
@@ -86,3 +92,50 @@ class PrayerTimeSensor(CoordinatorEntity[PrayerTimesCoordinator], SensorEntity):
         if not entry:
             return None
         return {"formatted_time": entry["formatted"]}
+
+
+class HijriDateSensor(CoordinatorEntity[PrayerTimesCoordinator], SensorEntity):
+    """Representation of the Hijri Date Sensor."""
+
+    _attr_icon = HIJRI_ICON
+
+    def __init__(
+        self,
+        coordinator: PrayerTimesCoordinator,
+        config_entry: ConfigEntry,
+    ) -> None:
+        """Initialize the Hijri date sensor."""
+        super().__init__(coordinator)
+        self._attr_name = "Hijri Date"
+        self._attr_unique_id = HIJRI_UNIQUE_ID
+        self._attr_device_info = _build_device_info(config_entry)
+
+    @property
+    def native_value(self) -> str | None:
+        """Return the formatted Hijri date localized to Home Assistant language."""
+        if not self.coordinator.data:
+            return None
+        entry = self.coordinator.data.get(HIJRI_SENSOR_KEY)
+        if not entry:
+            return None
+        lang = (self.hass.config.language or "en").lower() if self.hass else "en"
+        if lang == "id" or lang.startswith("id-"):
+            return entry["formatted_id"]
+        return entry["formatted_en"]
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Return Hijri date numeric and localized details as attributes."""
+        if not self.coordinator.data:
+            return None
+        entry = self.coordinator.data.get(HIJRI_SENSOR_KEY)
+        if not entry:
+            return None
+        return {
+            "day": entry["day"],
+            "month": entry["month"],
+            "month_name_en": entry["month_name_en"],
+            "month_name_id": entry["month_name_id"],
+            "year": entry["year"],
+            "offset": entry["offset"],
+        }

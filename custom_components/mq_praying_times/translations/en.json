@@ -22,7 +22,8 @@
           "ikhtiyat_maghrib": "Safety time for Maghrib",
           "ikhtiyat_isya": "Safety time for Isha",
           "ikhtiyat_syuruq": "Safety time for Syuruq",
-          "ikhtiyat_dhuha": "Safety time for Dhuha"
+          "ikhtiyat_dhuha": "Safety time for Dhuha",
+          "hijri_offset": "Hijri Date Offset (-2 to +2 days)"
         }
       }
     },
@@ -31,7 +32,8 @@
       "invalid_longitude": "Invalid longitude. It must be between -180 and 180.",
       "invalid_timezone": "Invalid time zone offset. It must be between -12 and 14.",
       "invalid_elevation": "Invalid elevation. It must be 0 or greater.",
-      "invalid_angle": "Invalid angle. It must be greater than 0 and at most 30."
+      "invalid_angle": "Invalid angle. It must be greater than 0 and at most 30.",
+      "invalid_hijri_offset": "Invalid Hijri offset. It must be between -2 and 2."
     }
   },
   "options": {
@@ -57,7 +59,8 @@
           "ikhtiyat_maghrib": "Safety time for Maghrib",
           "ikhtiyat_isya": "Safety time for Isha",
           "ikhtiyat_syuruq": "Safety time for Syuruq",
-          "ikhtiyat_dhuha": "Safety time for Dhuha"
+          "ikhtiyat_dhuha": "Safety time for Dhuha",
+          "hijri_offset": "Hijri Date Offset (-2 to +2 days)"
         }
       }
     },
@@ -66,7 +69,8 @@
       "invalid_longitude": "Invalid longitude. It must be between -180 and 180.",
       "invalid_timezone": "Invalid time zone offset. It must be between -12 and 14.",
       "invalid_elevation": "Invalid elevation. It must be 0 or greater.",
-      "invalid_angle": "Invalid angle. It must be greater than 0 and at most 30."
+      "invalid_angle": "Invalid angle. It must be greater than 0 and at most 30.",
+      "invalid_hijri_offset": "Invalid Hijri offset. It must be between -2 and 2."
     }
   }
 }
