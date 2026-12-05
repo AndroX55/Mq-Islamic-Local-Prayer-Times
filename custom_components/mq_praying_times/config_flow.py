@@ -34,8 +34,8 @@ def _get_default_timezone_offset() -> float:
 
 def _get_default_config(hass: HomeAssistant) -> dict[str, Any]:
     """Build default configuration using Home Assistant location settings."""
-    lat = hass.config.latitude if hass.config.latitude is not None else -6.2088
-    lon = hass.config.longitude if hass.config.longitude is not None else 106.8456
+    lat = hass.config.latitude if hass.config.latitude is not None else 4.100334965549301
+    lon = hass.config.longitude if hass.config.longitude is not None else 98.22080543267793
     elev = hass.config.elevation if hass.config.elevation is not None else 0
     return {
         "zona": _get_default_timezone_offset(),
@@ -66,10 +66,10 @@ def _build_schema(defaults: dict[str, Any]) -> vol.Schema:
                 float
             ),
             vol.Required(
-                "lintang", default=defaults.get("lintang", -6.2088)
+                "lintang", default=defaults.get("lintang", 4.100334965549301)
             ): vol.Coerce(float),
             vol.Required(
-                "bujur", default=defaults.get("bujur", 106.8456)
+                "bujur", default=defaults.get("bujur", 98.22080543267793)
             ): vol.Coerce(float),
             vol.Required(
                 "ketinggian", default=defaults.get("ketinggian", 0)
